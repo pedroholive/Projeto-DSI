@@ -31,12 +31,12 @@ import Svg, {
   Polyline,
 } from 'react-native-svg';
 
-import { db } from '../firebaseConfig';
+import { db } from '@/firebaseConfig';
 
 import {
   listarPacientesVinculados,
   type PacienteVinculado,
-} from '../services/pacientesVinculadosService';
+} from '@/services/pacientesVinculadosService';
 
 // =====================================================
 // TIPOS

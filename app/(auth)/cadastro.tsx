@@ -15,7 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { auth, db } from "../firebaseConfig";
+import { auth, db } from "@/firebaseConfig";
 
 const C = {
   bg: "#dde8e6",
@@ -640,7 +640,7 @@ function Header({ text }: { text: string }) {
     <View style={s.header}>
       <View style={s.logo}>
         <Image
-          source={require("../assets/images/logo-healthsync.png")}
+          source={require("../../assets/images/logo-healthsync.png")}
           style={s.logoImagem}
           resizeMode="contain"
         />

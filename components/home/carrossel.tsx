@@ -21,34 +21,34 @@ const ITENS: Item[] = [
     titulo: "Acompanhe sua glicemia",
     descricao:
       "Meça conforme a orientação do seu profissional da saúde e registre os resultados.",
-    imagem: require("../assets/images/carrossel/glicemia.png"),
+    imagem: require("../../assets/images/carrossel/glicemia.png"),
   },
   {
     id: "2",
     titulo: "Pressão arterial",
     descricao:
       "Registre suas medições de pressão arterial e leve seu histórico às consultas.",
-    imagem: require("../assets/images/carrossel/pressao.png"),
+    imagem: require("../../assets/images/carrossel/pressao.png"),
   },
   {
     id: "3",
     titulo: "Alimentação",
     descricao:
       "Inclua frutas, verduras e legumes nas refeições e valorize os alimentos in natura.",
-    imagem: require("../assets/images/carrossel/alimentacao.png"),
+    imagem: require("../../assets/images/carrossel/alimentacao.png"),
   },
   {
     id: "4",
     titulo: "Atividade física",
     descricao:
       "Escolha uma atividade que você goste. Respeite seus limites e comece aos poucos.",
-    imagem: require("../assets/images/carrossel/atividade.png"),
+    imagem: require("../../assets/images/carrossel/atividade.png"),
   },
   {
     id: "5",
     titulo: "Consultas",
     descricao: "Não esqueça de registrar no app :)",
-    imagem: require("../assets/images/carrossel/consulta.png"),
+    imagem: require("../../assets/images/carrossel/consulta.png"),
   },
 ];
 

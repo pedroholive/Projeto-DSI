@@ -24,8 +24,8 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 
-import { auth, db } from '../firebaseConfig';
-import { criarGlicemia } from '../services/glicemiaService';
+import { auth, db } from '@/firebaseConfig';
+import { criarGlicemia } from '@/services/glicemiaService';
 
 
 type TipoRegistro =

@@ -237,9 +237,7 @@ export default function LoginScreen() {
       <View style={styles.cabecalho}>
         <View style={styles.logoContainer}>
           <Image
-            source={require(
-              '../assets/images/logo-healthsync.png'
-            )}
+            source={require("../../assets/images/logo-healthsync.png")}
             style={styles.logoImagem}
             resizeMode="contain"
           />

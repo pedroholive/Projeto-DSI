@@ -32,19 +32,19 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { auth, db } from '../firebaseConfig';
+import { auth, db } from '@/firebaseConfig';
 
 import {
   listarPacientesVinculados,
-} from '../services/pacientesVinculadosService';
+} from '@/services/pacientesVinculadosService';
 
 import {
   listarAlertasMedico,
-} from '../services/alertasService';
+} from '@/services/alertasService';
 
 import {
   contarAlertasNaoVisualizados,
-} from '../services/alertasVisualizadosService';
+} from '@/services/alertasVisualizadosService';
 
 type DoctorProfile = {
   nome?: string;

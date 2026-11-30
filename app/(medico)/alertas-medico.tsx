@@ -15,17 +15,17 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { auth } from '../firebaseConfig';
+import { auth } from '@/firebaseConfig';
 
 import {
   listarAlertasMedico,
   type AlertaMedico,
   type GravidadeAlerta,
-} from '../services/alertasService';
+} from '@/services/alertasService';
 
 import {
   marcarAlertasComoVisualizados,
-} from '../services/alertasVisualizadosService';
+} from '@/services/alertasVisualizadosService';
 
 const C = {
   background: '#F4F8F7',
