@@ -29,6 +29,7 @@ import {
 
 import { auth, db } from "../../firebaseConfig";
 
+import AlertasDoMedico from "@/components/home/alertas-do-medico";
 import Carrossel from "@/components/home/carrossel";
 
 type UltimaGlicemia = {
@@ -282,6 +283,12 @@ export default function HomeScreen() {
               <Ionicons name="person-outline" size={21} color="#0E766D" />
             </Pressable>
           </View>
+
+          {/* =====================================================
+              ALERTAS ENVIADOS PELO MÉDICO (TEMPO REAL)
+          ===================================================== */}
+
+          <AlertasDoMedico />
 
           {/* =====================================================
               CARREGAMENTO

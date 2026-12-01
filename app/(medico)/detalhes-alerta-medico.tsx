@@ -18,6 +18,8 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import EnviarAlertaPaciente from '@/components/medico/enviar-alerta-paciente';
+
 import {
   listarAlertasMedico,
   type AlertaMedico,
@@ -412,6 +414,19 @@ export default function DetalhesAlertaMedicoScreen() {
                 {alerta.descricao}
               </Text>
             </View>
+
+            <EnviarAlertaPaciente
+              pacienteId={alerta.pacienteId}
+              nomePaciente={alerta.pacienteNome}
+              nivelInicial={
+                alerta.gravidade === 'critico'
+                  ? 'urgente'
+                  : alerta.gravidade === 'alto'
+                    ? 'atencao'
+                    : 'informativo'
+              }
+              mensagemInicial={`Olá! Notei no seu registro: ${alerta.titulo} (${alerta.valor}). Por favor, entre em contato ou agende uma consulta para avaliarmos.`}
+            />
 
             <View style={styles.avisoCard}>
               <Ionicons
