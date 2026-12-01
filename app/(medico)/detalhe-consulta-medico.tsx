@@ -1,3 +1,4 @@
+
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +17,11 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import AjusteLocalizacaoConsulta, {
+  type CoordenadasConsulta,
+} from '@/components/AjusteLocalizacaoConsulta';
+import { atualizarLocalizacaoConsultaMedico } from '@/services/localizacao/localizacaoConsultaService';
 
 import BotaoAbrirRota from '@/components/mapas/botaoabrirrota';
 import MapaConsulta from '@/components/mapas/mapaconsulta';
@@ -102,6 +108,8 @@ export default function DetalheConsultaMedicoScreen() {
   const [sucesso, setSucesso] = useState('');
   const [processando, setProcessando] = useState(false);
   const [confirmacao, setConfirmacao] = useState<Confirmacao>(null);
+  const [ajustandoLocalizacao, setAjustandoLocalizacao] = useState(false);
+  const [mensagemLocalizacao, setMensagemLocalizacao] = useState('');
 
   const formPreenchido = useRef(false);
   const saindo = useRef(false);
@@ -165,6 +173,7 @@ export default function DetalheConsultaMedicoScreen() {
         await cancelarConsultaMedico(consulta.id);
         setSucesso('Consulta cancelada.');
         setConfirmacao(null);
+        setAjustandoLocalizacao(false);
       } else {
         saindo.current = true;
         await excluirConsultaMedico(consulta.id);
@@ -180,6 +189,31 @@ export default function DetalheConsultaMedicoScreen() {
       setProcessando(false);
     }
   }
+
+  // Preserva o endereço escrito e os demais dados da consulta.
+  async function salvarLocalizacao(coordenadas: CoordenadasConsulta) {
+    if (!consulta?.id) throw new Error('Consulta não encontrada.');
+
+    await atualizarLocalizacaoConsultaMedico(consulta.id, coordenadas);
+    setAjustandoLocalizacao(false);
+    setMensagemLocalizacao('Localização atualizada com sucesso.');
+    // O listener de consultas atualiza automaticamente as coordenadas do mapa.
+  }
+
+  const coordenadasValidas =
+    typeof consulta?.latitude === 'number' &&
+    typeof consulta?.longitude === 'number' &&
+    Number.isFinite(consulta.latitude) &&
+    Number.isFinite(consulta.longitude) &&
+    consulta.latitude >= -90 && consulta.latitude <= 90 &&
+    consulta.longitude >= -180 && consulta.longitude <= 180 &&
+    !(consulta.latitude === 0 && consulta.longitude === 0);
+
+  const podeAjustar =
+    coordenadasValidas &&
+    consulta?.origem === 'medico' &&
+    consulta.status !== 'cancelada' &&
+    consulta.status !== 'recusada';
 
   const info = consulta
     ? STATUS_INFO[consulta.status ?? 'aguardando_confirmacao'] ??
@@ -250,22 +284,62 @@ export default function DetalheConsultaMedicoScreen() {
                   <Text style={styles.obs}>{consulta.observacao}</Text>
                 )}
 
-                {consulta.latitude !== undefined &&
-                  consulta.longitude !== undefined && (
-                    <View style={{ marginTop: 14 }}>
-                      <MapaConsulta
-                        latitude={consulta.latitude}
-                        longitude={consulta.longitude}
-                        titulo={consulta.local}
-                      />
-                    </View>
-                  )}
+                {/* Mapa da consulta com coordenadas válidas. */}
+                {coordenadasValidas && !ajustandoLocalizacao && (
+                  <View style={styles.areaMapa}>
+                    <MapaConsulta
+                      latitude={consulta.latitude!}
+                      longitude={consulta.longitude!}
+                      titulo={consulta.local}
+                    />
+                  </View>
+                )}
 
-                <BotaoAbrirRota
-                  latitude={consulta.latitude}
-                  longitude={consulta.longitude}
-                  endereco={consulta.local}
-                />
+                {/* Apenas o médico responsável pode ajustar o marcador. */}
+                {ajustandoLocalizacao && coordenadasValidas && consulta.id && (
+                  <AjusteLocalizacaoConsulta
+                    key={consulta.id}
+                    latitude={consulta.latitude!}
+                    longitude={consulta.longitude!}
+                    onSalvar={salvarLocalizacao}
+                    onCancelar={() => setAjustandoLocalizacao(false)}
+                  />
+                )}
+
+                {podeAjustar && !ajustandoLocalizacao && (
+                  <Pressable
+                    style={styles.botaoAjustar}
+                    onPress={() => {
+                      setMensagemLocalizacao('');
+                      setAjustandoLocalizacao(true);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Ajustar localização da consulta"
+                  >
+                    <Ionicons name="locate-outline" size={19} color={C.primary} />
+                    <Text style={styles.botaoAjustarTexto}>Ajustar localização</Text>
+                  </Pressable>
+                )}
+
+                {!!mensagemLocalizacao && (
+                  <Text style={styles.sucessoLocalizacao}>
+                    {mensagemLocalizacao}
+                  </Text>
+                )}
+
+                {!coordenadasValidas && (
+                  <Text style={styles.avisoLocalizacao}>
+                    Esta consulta ainda não possui uma localização geográfica válida.
+                  </Text>
+                )}
+
+                {!ajustandoLocalizacao && (
+                  <BotaoAbrirRota
+                    latitude={consulta.latitude}
+                    longitude={consulta.longitude}
+                    endereco={consulta.local}
+                  />
+                )}
               </View>
 
               <View style={styles.card}>
@@ -417,6 +491,25 @@ const styles = StyleSheet.create({
   detalhe: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   detalheTexto: { color: C.text, fontSize: 14 },
   obs: { color: C.muted, fontSize: 13, marginTop: 10, lineHeight: 19 },
+  areaMapa: { marginTop: 14 },
+  botaoAjustar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    backgroundColor: '#E7F8F4',
+    borderColor: '#B6DCD3',
+    borderWidth: 1,
+    borderRadius: 11,
+    padding: 13,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  botaoAjustarTexto: { color: C.primary, fontSize: 14, fontWeight: '700' },
+  sucessoLocalizacao: {
+    color: C.primary, fontSize: 13, fontWeight: '600', marginTop: 10, marginBottom: 10,
+  },
+  avisoLocalizacao: { color: C.muted, fontSize: 12, marginTop: 12, lineHeight: 18 },
   secao: { fontSize: 17, fontWeight: '700', color: C.text },
   secaoTexto: { color: C.muted, fontSize: 13, marginTop: 4, marginBottom: 12, lineHeight: 19 },
   rotulo: { color: C.text, fontSize: 13, fontWeight: '600', marginBottom: 6 },
