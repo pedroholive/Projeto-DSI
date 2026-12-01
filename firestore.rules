@@ -824,6 +824,73 @@ service cloud.firestore {
     }
 
     // =====================================================
+    // ALERTAS ENVIADOS PELO MÉDICO AO PACIENTE
+    // =====================================================
+
+    match /alertasPaciente/{alertaId} {
+
+      // Só médico verificado, com vínculo ativo, cria o alerta.
+      allow create: if autenticado()
+        && request.resource.data.profissionalId == request.auth.uid
+        && medicoVerificado(request.auth.uid)
+        && vinculoAtivo(
+          request.auth.uid,
+          request.resource.data.pacienteId
+        )
+        && request.resource.data.keys().hasOnly([
+          'pacienteId',
+          'profissionalId',
+          'profissionalNome',
+          'mensagem',
+          'nivel',
+          'lido',
+          'criadoEm'
+        ])
+        && request.resource.data.keys().hasAll([
+          'pacienteId',
+          'profissionalId',
+          'profissionalNome',
+          'mensagem',
+          'nivel',
+          'lido',
+          'criadoEm'
+        ])
+        && request.resource.data.pacienteId is string
+        && request.resource.data.profissionalNome is string
+        && request.resource.data.profissionalNome
+          == usuario(request.auth.uid).get('nome', '')
+        && request.resource.data.mensagem is string
+        && request.resource.data.mensagem.size() >= 1
+        && request.resource.data.mensagem.size() <= 500
+        && request.resource.data.nivel in [
+          'informativo',
+          'atencao',
+          'urgente'
+        ]
+        && request.resource.data.lido == false
+        && request.resource.data.criadoEm == request.time;
+
+      // O paciente lê os seus alertas; o médico lê os que enviou.
+      allow get, list: if autenticado()
+        && (
+          resource.data.pacienteId == request.auth.uid
+          ||
+          resource.data.profissionalId == request.auth.uid
+        );
+
+      // O paciente só pode marcar como lido (nada mais muda).
+      allow update: if autenticado()
+        && resource.data.pacienteId == request.auth.uid
+        && resource.data.lido == false
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['lido', 'lidoEm'])
+        && request.resource.data.lido == true
+        && request.resource.data.get('lidoEm', null) == request.time;
+
+      allow delete: if false;
+    }
+
+    // =====================================================
     // CONTROLE DE TENTATIVAS DE VÍNCULO
     // =====================================================
 
