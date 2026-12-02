@@ -1,243 +1,131 @@
-
 import {
-  addDoc,
-  collection,
-  getDocs,
-  query,
-  where,
-  serverTimestamp,
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-} from 'firebase/firestore';
+  RegistroGlicemia,
+  type DadosGlicemia,
+  type Glicemia,
+} from '@/domain/RegistroGlicemia';
+import type { RepositorioDeGlicemia } from '@/domain/portas';
+import { GlicemiaRepository } from '@/repositories/GlicemiaRepository';
 
-import { db } from '@/firebaseConfig';
+export type { Glicemia } from '@/domain/RegistroGlicemia';
 
-export interface Glicemia {
-  id?: string;
-  userId: string;
-  valor: number;
-  data: string;
-  horario: string;
-  contexto: string;
-  observacao?: string;
-}
+// Casos de uso das medições de glicemia.
+// COMPÕE um repositório (acesso ao banco); as regras de validação ficam
+// na entidade RegistroGlicemia. As telas recebem objetos simples (Glicemia).
+export class GlicemiaService {
+  private readonly repositorio: RepositorioDeGlicemia;
 
-type DadosGlicemia = Pick<
-  Glicemia,
-  'valor' | 'data' | 'horario' | 'contexto' | 'observacao'
->;
-
-// Validação dos dados de glicemia
-function validarGlicemia(dados: DadosGlicemia) {
-  if (!Number.isFinite(dados.valor) || dados.valor <= 0) {
-    throw new Error('Informe um valor de glicemia válido.');
+  constructor(repositorio: RepositorioDeGlicemia) {
+    this.repositorio = repositorio;
   }
 
-  if (
-    !dados.data.trim() ||
-    !dados.horario.trim() ||
-    !dados.contexto.trim()
-  ) {
-    throw new Error(
-      'Preencha data, horário e contexto da medição.'
-    );
-  }
-}
+  // CREATE
+  async criar(glicemia: Glicemia): Promise<void> {
+    const registro = new RegistroGlicemia(glicemia);
 
-// CREATE - Criar um registro de glicemia
-export async function criarGlicemia(
-  glicemia: Glicemia
-): Promise<void> {
-  console.log('1 - Iniciando criação da glicemia');
+    registro.validar();
 
-  validarGlicemia(glicemia);
-
-  if (!glicemia.userId.trim()) {
-    throw new Error('Usuário não identificado.');
-  }
-
-  console.log('2 - Dados validados, enviando ao Firestore');
-
-  try {
-    await addDoc(collection(db, 'glicemias'), {
-      userId: glicemia.userId,
-      valor: glicemia.valor,
-      data: glicemia.data.trim(),
-      horario: glicemia.horario.trim(),
-      contexto: glicemia.contexto.trim(),
-      observacao: glicemia.observacao?.trim() ?? '',
-      createdAt: serverTimestamp(),
-    });
-
-    console.log(
-      '3 - Registro salvo no Firestore com sucesso'
-    );
-  } catch (error) {
-    console.error('ERRO AO SALVAR GLICEMIA:', error);
-    throw error;
-  }
-}
-
-// READ - Listar os registros do usuário
-export async function listarGlicemias(
-  userId: string
-): Promise<Glicemia[]> {
-  console.log('Buscando registros de glicemia...');
-
-  try {
-    const glicemiaQuery = query(
-      collection(db, 'glicemias'),
-      where('userId', '==', userId)
-    );
-
-    const resultado = await getDocs(glicemiaQuery);
-
-    const registros: Glicemia[] = resultado.docs.map(
-      documento => ({
-        id: documento.id,
-        ...(documento.data() as Omit<Glicemia, 'id'>),
-      })
-    );
-
-    console.log(
-      'Registros encontrados:',
-      registros.length
-    );
-
-    return registros;
-  } catch (error) {
-    console.error(
-      'ERRO AO LISTAR GLICEMIAS:',
-      error
-    );
-    throw error;
-  }
-}
-
-// READ - Buscar um registro específico
-export async function buscarGlicemiaPorId(
-  glicemiaId: string,
-  userId: string
-): Promise<Glicemia | null> {
-  try {
-    const referencia = doc(
-      db,
-      'glicemias',
-      glicemiaId
-    );
-
-    const resultado = await getDoc(referencia);
-
-    if (!resultado.exists()) {
-      return null;
+    if (!registro.userId.trim()) {
+      throw new Error('Usuário não identificado.');
     }
 
-    if (resultado.data().userId !== userId) {
-      return null;
+    try {
+      await this.repositorio.inserir(registro);
+    } catch (error) {
+      console.error('ERRO AO SALVAR GLICEMIA:', error);
+      throw error;
+    }
+  }
+
+  // READ - registros do usuário
+  async listar(userId: string): Promise<Glicemia[]> {
+    try {
+      const registros = await this.repositorio.listarPorUsuario(userId);
+
+      return registros.map((registro) => registro.paraDto());
+    } catch (error) {
+      console.error('ERRO AO LISTAR GLICEMIAS:', error);
+      throw error;
+    }
+  }
+
+  // READ - um registro (só se pertencer ao usuário)
+  async buscarPorId(
+    glicemiaId: string,
+    userId: string
+  ): Promise<Glicemia | null> {
+    try {
+      const registro = await this.repositorio.buscarPorId(glicemiaId);
+
+      if (!registro || registro.userId !== userId) {
+        return null;
+      }
+
+      return registro.paraDto();
+    } catch (error) {
+      console.error('ERRO AO BUSCAR GLICEMIA:', error);
+      throw error;
+    }
+  }
+
+  // UPDATE
+  async atualizar(
+    glicemiaId: string,
+    userId: string,
+    dadosAtualizados: DadosGlicemia
+  ): Promise<void> {
+    const novo = new RegistroGlicemia({ userId, ...dadosAtualizados });
+
+    novo.validar();
+
+    try {
+      await this.garantirDono(glicemiaId, userId, 'editar');
+      await this.repositorio.atualizar(glicemiaId, novo);
+    } catch (error) {
+      console.error('ERRO AO ATUALIZAR GLICEMIA:', error);
+      throw error;
+    }
+  }
+
+  // DELETE
+  async excluir(glicemiaId: string, userId: string): Promise<void> {
+    try {
+      await this.garantirDono(glicemiaId, userId, 'excluir');
+      await this.repositorio.excluir(glicemiaId);
+    } catch (error) {
+      console.error('ERRO AO EXCLUIR GLICEMIA:', error);
+      throw error;
+    }
+  }
+
+  // Regra comum: o registro existe e pertence ao usuário.
+  private async garantirDono(
+    glicemiaId: string,
+    userId: string,
+    acao: 'editar' | 'excluir'
+  ): Promise<void> {
+    const registro = await this.repositorio.buscarPorId(glicemiaId);
+
+    if (!registro) {
+      throw new Error('Registro de glicemia não encontrado.');
     }
 
-    return {
-      id: resultado.id,
-      ...(resultado.data() as Omit<Glicemia, 'id'>),
-    };
-  } catch (error) {
-    console.error(
-      'ERRO AO BUSCAR GLICEMIA:',
-      error
-    );
-    throw error;
-  }
-}
-
-// UPDATE - Atualizar um registro
-export async function atualizarGlicemia(
-  glicemiaId: string,
-  userId: string,
-  dadosAtualizados: DadosGlicemia
-): Promise<void> {
-  console.log('Iniciando atualização da glicemia...');
-
-  validarGlicemia(dadosAtualizados);
-
-  try {
-    const referencia = doc(
-      db,
-      'glicemias',
-      glicemiaId
-    );
-
-    const resultado = await getDoc(referencia);
-
-    if (!resultado.exists()) {
+    if (registro.userId !== userId) {
       throw new Error(
-        'Registro de glicemia não encontrado.'
+        `Você não tem permissão para ${acao} este registro.`
       );
     }
-
-    if (resultado.data().userId !== userId) {
-      throw new Error(
-        'Você não tem permissão para editar este registro.'
-      );
-    }
-
-    await updateDoc(referencia, {
-      valor: dadosAtualizados.valor,
-      data: dadosAtualizados.data.trim(),
-      horario: dadosAtualizados.horario.trim(),
-      contexto: dadosAtualizados.contexto.trim(),
-      observacao:
-        dadosAtualizados.observacao?.trim() ?? '',
-      updatedAt: serverTimestamp(),
-    });
-
-    console.log('Glicemia atualizada com sucesso');
-  } catch (error) {
-    console.error(
-      'ERRO AO ATUALIZAR GLICEMIA:',
-      error
-    );
-    throw error;
   }
 }
 
-// DELETE - Excluir um registro
-export async function excluirGlicemia(
-  glicemiaId: string,
-  userId: string
-): Promise<void> {
-  console.log('Iniciando exclusão da glicemia...');
+export const glicemiaService = new GlicemiaService(
+  new GlicemiaRepository()
+);
 
-  try {
-    const referencia = doc(
-      db,
-      'glicemias',
-      glicemiaId
-    );
-
-    const resultado = await getDoc(referencia);
-
-    if (!resultado.exists()) {
-      throw new Error(
-        'Registro de glicemia não encontrado.'
-      );
-    }
-
-    if (resultado.data().userId !== userId) {
-      throw new Error(
-        'Você não tem permissão para excluir este registro.'
-      );
-    }
-
-    await deleteDoc(referencia);
-
-    console.log('Glicemia excluída com sucesso');
-  } catch (error) {
-    console.error(
-      'ERRO AO EXCLUIR GLICEMIA:',
-      error
-    );
-    throw error;
-  }
-}
+// Funções com os nomes antigos: as telas continuam usando-as sem mudar.
+export const criarGlicemia = glicemiaService.criar.bind(glicemiaService);
+export const listarGlicemias = glicemiaService.listar.bind(glicemiaService);
+export const buscarGlicemiaPorId =
+  glicemiaService.buscarPorId.bind(glicemiaService);
+export const atualizarGlicemia =
+  glicemiaService.atualizar.bind(glicemiaService);
+export const excluirGlicemia = glicemiaService.excluir.bind(glicemiaService);
