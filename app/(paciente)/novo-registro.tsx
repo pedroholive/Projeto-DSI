@@ -1,3 +1,5 @@
+import { pressaoService } from '@/services/pressaoService';
+import { ehErroValidacaoPressao } from '@/domain/RegistroPressao';
 import React, { useState } from 'react';
 
 import {
@@ -17,14 +19,8 @@ import {
   useLocalSearchParams,
 } from 'expo-router';
 
-import {
-  addDoc,
-  collection,
-  serverTimestamp,
-  Timestamp,
-} from 'firebase/firestore';
 
-import { auth, db } from '@/firebaseConfig';
+import { auth } from '@/firebaseConfig';
 import { criarGlicemia } from '@/services/glicemiaService';
 
 
@@ -232,155 +228,16 @@ export default function NovoRegistroScreen() {
       Number(diastolica);
 
 
-    // ---------------------------------------------------------
-    // VALIDAÇÃO NUMÉRICA
-    // ---------------------------------------------------------
-
-    if (
-      !Number.isFinite(
-        valorSistolica
-      ) ||
-      !Number.isFinite(
-        valorDiastolica
-      )
-    ) {
-
-      Alert.alert(
-        'Atenção',
-        'Informe valores válidos para a pressão arterial.'
-      );
-
-      return;
-    }
-
-
-    if (
-      !Number.isInteger(
-        valorSistolica
-      ) ||
-      !Number.isInteger(
-        valorDiastolica
-      )
-    ) {
-
-      Alert.alert(
-        'Atenção',
-        'Informe valores inteiros para a pressão arterial.'
-      );
-
-      return;
-    }
-
-
-    // ---------------------------------------------------------
-    // LIMITES
-    // ---------------------------------------------------------
-
-    if (
-      valorSistolica < 50 ||
-      valorSistolica > 300
-    ) {
-
-      Alert.alert(
-        'Valor inválido',
-        'A pressão sistólica deve estar entre 50 e 300 mmHg.'
-      );
-
-      return;
-    }
-
-
-    if (
-      valorDiastolica < 30 ||
-      valorDiastolica > 200
-    ) {
-
-      Alert.alert(
-        'Valor inválido',
-        'A pressão diastólica deve estar entre 30 e 200 mmHg.'
-      );
-
-      return;
-    }
-
-
-    if (
-      valorSistolica <=
-      valorDiastolica
-    ) {
-
-      Alert.alert(
-        'Valor inválido',
-        'A pressão sistólica deve ser maior que a diastólica.'
-      );
-
-      return;
-    }
-
-
-    // ---------------------------------------------------------
-    // FIREBASE
-    // ---------------------------------------------------------
-
     try {
 
       setSalvando(true);
 
 
-      console.log(
-        '[PRESSAO] usuário:',
-        usuario.uid
-      );
-
-
-      const dataMedicao =
-        new Date();
-
-
-      console.log(
-        '[PRESSAO] iniciando addDoc'
-      );
-
-
-      const documentoCriado =
-        await addDoc(
-
-          collection(
-            db,
-            'usuarios',
-            usuario.uid,
-            'registrosPressao'
-          ),
-
-          {
-            sistolica:
-              valorSistolica,
-
-            diastolica:
-              valorDiastolica,
-
-            unidade:
-              'mmHg',
-
-            observacao:
-              observacao.trim(),
-
-            dataMedicao:
-              Timestamp.fromDate(
-                dataMedicao
-              ),
-
-            criadoEm:
-              serverTimestamp(),
-          }
-        );
-
-
-      console.log(
-        '[PRESSAO] documento criado:',
-        documentoCriado.id
-      );
-
+      await pressaoService.criar({
+        sistolica: valorSistolica,
+        diastolica: valorDiastolica,
+        observacao,
+      });
 
       // Limpa os campos.
 
@@ -403,6 +260,10 @@ export default function NovoRegistroScreen() {
 
 
     } catch (error: any) {
+      if (ehErroValidacaoPressao(error)) {
+        Alert.alert(error.titulo, error.message);
+        return;
+      }
 
       console.error(
         '[PRESSAO] ERRO:',

@@ -1,3 +1,5 @@
+import { pressaoService } from '@/services/pressaoService';
+import { ehErroValidacaoPressao } from '@/domain/RegistroPressao';
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -15,19 +17,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import {
-  deleteDoc,
-  doc,
-  getDoc,
-  updateDoc,
-} from 'firebase/firestore';
 
 import {
   useLocalSearchParams,
   useRouter,
 } from 'expo-router';
 
-import { auth, db } from '@/firebaseConfig';
+import { auth } from '@/firebaseConfig';
 
 
 function somenteNumeros(
@@ -87,18 +83,9 @@ export default function EditarPressaoScreen() {
       }
 
       try {
-        const referencia = doc(
-          db,
-          'usuarios',
-          usuario.uid,
-          'registrosPressao',
-          params.id
-        );
+        const dados = await pressaoService.buscarPorId(params.id);
 
-        const snapshot =
-          await getDoc(referencia);
-
-        if (!snapshot.exists()) {
+        if (!dados) {
           Alert.alert(
             'Registro não encontrado',
             'Essa aferição não existe mais.'
@@ -107,9 +94,6 @@ export default function EditarPressaoScreen() {
           router.back();
           return;
         }
-
-        const dados =
-          snapshot.data();
 
         setSistolica(
           String(
@@ -184,77 +168,14 @@ export default function EditarPressaoScreen() {
       Number(diastolica);
 
 
-    if (
-      !Number.isInteger(
-        valorSistolica
-      ) ||
-      valorSistolica < 50 ||
-      valorSistolica > 300
-    ) {
-      Alert.alert(
-        'Valor inválido',
-        'A pressão sistólica deve estar entre 50 e 300 mmHg.'
-      );
-
-      return;
-    }
-
-
-    if (
-      !Number.isInteger(
-        valorDiastolica
-      ) ||
-      valorDiastolica < 30 ||
-      valorDiastolica > 200
-    ) {
-      Alert.alert(
-        'Valor inválido',
-        'A pressão diastólica deve estar entre 30 e 200 mmHg.'
-      );
-
-      return;
-    }
-
-
-    if (
-      valorSistolica <=
-      valorDiastolica
-    ) {
-      Alert.alert(
-        'Valor inválido',
-        'A pressão sistólica deve ser maior que a diastólica.'
-      );
-
-      return;
-    }
-
-
     try {
       setProcessando(true);
 
-      const referencia = doc(
-        db,
-        'usuarios',
-        usuario.uid,
-        'registrosPressao',
-        params.id
-      );
-
-
-      await updateDoc(
-        referencia,
-        {
-          sistolica:
-            valorSistolica,
-
-          diastolica:
-            valorDiastolica,
-
-          observacao:
-            observacao.trim(),
-        }
-      );
-
+      await pressaoService.atualizar(params.id, {
+        sistolica: valorSistolica,
+        diastolica: valorDiastolica,
+        observacao,
+      });
 
       console.log(
         '[PRESSAO] registro atualizado:',
@@ -271,6 +192,10 @@ export default function EditarPressaoScreen() {
       router.back();
 
     } catch (error: any) {
+      if (ehErroValidacaoPressao(error)) {
+        Alert.alert(error.titulo, error.message);
+        return;
+      }
       console.error(
         '[PRESSAO] erro ao atualizar:',
         error?.code,
@@ -308,19 +233,7 @@ export default function EditarPressaoScreen() {
     try {
       setProcessando(true);
 
-      const referencia = doc(
-        db,
-        'usuarios',
-        usuario.uid,
-        'registrosPressao',
-        params.id
-      );
-
-
-      await deleteDoc(
-        referencia
-      );
-
+      await pressaoService.excluir(params.id);
 
       console.log(
         '[PRESSAO] registro excluído:',

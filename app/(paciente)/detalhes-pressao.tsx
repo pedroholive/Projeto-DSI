@@ -1,3 +1,5 @@
+import { pressaoService } from '@/services/pressaoService';
+import type { Pressao as RegistroPressao } from '@/domain/RegistroPressao';
 
 import React, { useCallback, useState } from 'react';
 import {
@@ -18,22 +20,9 @@ import {
   useRouter,
 } from 'expo-router';
 
-import {
-  deleteDoc,
-  doc,
-  getDoc,
-  Timestamp,
-} from 'firebase/firestore';
 
-import { auth, db } from '@/firebaseConfig';
+import { auth } from '@/firebaseConfig';
 
-type RegistroPressao = {
-  id: string;
-  sistolica: number;
-  diastolica: number;
-  observacao: string;
-  dataMedicao: Timestamp | null;
-};
 
 const C = {
   fundo: '#F4F8F7',
@@ -73,32 +62,9 @@ export default function DetalhesPressaoScreen() {
     }
 
     try {
-      const referencia = doc(
-        db,
-        'usuarios',
-        usuario.uid,
-        'registrosPressao',
-        id
-      );
-
-      const snapshot = await getDoc(referencia);
-
-      if (!snapshot.exists()) {
-        throw new Error('Aferição não encontrada.');
-      }
-
-      const dados = snapshot.data();
-
-      setRegistro({
-        id: snapshot.id,
-        sistolica: Number(dados.sistolica),
-        diastolica: Number(dados.diastolica),
-        observacao: dados.observacao ?? '',
-        dataMedicao:
-          dados.dataMedicao instanceof Timestamp
-            ? dados.dataMedicao
-            : null,
-      });
+      const dados = await pressaoService.buscarPorId(id);
+      if (!dados) throw new Error('Aferição não encontrada.');
+      setRegistro(dados);
     } catch (error) {
       setRegistro(null);
 
@@ -158,15 +124,7 @@ export default function DetalhesPressaoScreen() {
     setExcluindo(true);
 
     try {
-      await deleteDoc(
-        doc(
-          db,
-          'usuarios',
-          usuario.uid,
-          'registrosPressao',
-          id
-        )
-      );
+      await pressaoService.excluir(id);
 
       router.replace('/(tabs)/pressao');
     } catch (error) {
