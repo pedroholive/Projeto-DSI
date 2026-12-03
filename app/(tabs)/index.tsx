@@ -1,3 +1,5 @@
+import { pressaoService } from '@/services/pressaoService';
+import type { MomentoPressao } from '@/domain/RegistroPressao';
 import React, { useCallback, useState } from "react";
 
 import {
@@ -20,10 +22,7 @@ import {
   doc,
   getDoc,
   getDocs,
-  limit,
-  orderBy,
   query,
-  Timestamp,
   where,
 } from "firebase/firestore";
 
@@ -44,7 +43,7 @@ type UltimaPressao = {
   id: string;
   sistolica: number;
   diastolica: number;
-  dataMedicao: Timestamp | null;
+  dataMedicao: MomentoPressao | null;
 };
 
 export default function HomeScreen() {
@@ -149,39 +148,7 @@ export default function HomeScreen() {
       // ÚLTIMA PRESSÃO
       // =====================================================
 
-      const pressaoRef = collection(
-        db,
-        "usuarios",
-        usuario.uid,
-        "registrosPressao",
-      );
-
-      const pressaoQuery = query(
-        pressaoRef,
-        orderBy("dataMedicao", "desc"),
-        limit(1),
-      );
-
-      const pressaoSnapshot = await getDocs(pressaoQuery);
-
-      if (pressaoSnapshot.empty) {
-        setUltimaPressao(null);
-      } else {
-        const documento = pressaoSnapshot.docs[0];
-
-        const dados = documento.data();
-
-        setUltimaPressao({
-          id: documento.id,
-
-          sistolica: Number(dados.sistolica),
-
-          diastolica: Number(dados.diastolica),
-
-          dataMedicao:
-            dados.dataMedicao instanceof Timestamp ? dados.dataMedicao : null,
-        });
-      }
+      setUltimaPressao(await pressaoService.buscarMaisRecente());
     } catch (error) {
       console.error("Erro ao carregar dados da Home:", error);
     } finally {
@@ -228,7 +195,7 @@ export default function HomeScreen() {
   // FORMATA MOMENTO DA PRESSÃO
   // =========================================================
 
-  function formatarMomentoPressao(timestamp: Timestamp | null) {
+  function formatarMomentoPressao(timestamp: MomentoPressao | null) {
     if (!timestamp) {
       return "Data indisponível";
     }

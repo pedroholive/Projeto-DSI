@@ -2,12 +2,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
-  collection,
   doc,
   getDoc,
-  getDocs,
-  query,
-  where,
 } from 'firebase/firestore';
 import {
   useFocusEffect,
@@ -33,6 +29,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { auth, db } from '@/firebaseConfig';
+import { consultaService } from '@/services/consultaService';
 
 import {
   listarPacientesVinculados,
@@ -256,16 +253,8 @@ export default function DoctorHomeScreen() {
         }
 
         try {
-          const appointmentsSnap = await getDocs(
-            query(
-              collection(db, 'consultas'),
-              where('medicoId', '==', uid),
-              where('origem', '==', 'medico')
-            )
-          );
-
-          const scheduled = appointmentsSnap.docs
-            .map((documento) => documento.data())
+          const consultas = await consultaService.listarMedico(uid);
+          const scheduled = consultas
             .filter(
               (consulta) =>
                 (

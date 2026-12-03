@@ -1,3 +1,4 @@
+import type { Pressao, RegistroPressao as EntidadePressao } from './RegistroPressao';
 import type { AlertaPaciente, NovoAlertaPaciente } from './AlertaPaciente';
 import type { PacienteVinculado } from './PacienteVinculado';
 import type { RegistroGlicemia } from './RegistroGlicemia';
@@ -24,6 +25,19 @@ export interface RegistroPressao {
 
 export interface RepositorioDePressao {
   buscarUltima(pacienteId: string): Promise<RegistroPressao | null>;
+}
+
+// Contrato CRUD separado: os geradores de alerta continuam dependendo
+// apenas da operação buscarUltima, sem precisar conhecer as escritas.
+export interface RepositorioDeRegistrosPressao {
+  inserir(userId: string, registro: EntidadePressao): Promise<string>;
+  buscarPorId(userId: string, id: string): Promise<Pressao | null>;
+  listarPorUsuario(userId: string): Promise<Pressao[]>;
+  buscarMaisRecente(userId: string): Promise<Pressao | null>;
+  atualizar(userId: string, id: string, registro: EntidadePressao): Promise<void>;
+  excluir(userId: string, id: string): Promise<void>;
+  observar(userId: string, aoMudar: (registros: Pressao[]) => void,
+    aoErrar: (erro: Error) => void): () => void;
 }
 
 export interface RepositorioDeVinculos {

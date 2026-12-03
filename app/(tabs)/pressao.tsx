@@ -1,3 +1,5 @@
+import { pressaoService } from '@/services/pressaoService';
+import type { Pressao as RegistroPressao, MomentoPressao } from '@/domain/RegistroPressao';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 
@@ -21,24 +23,10 @@ import Svg, {
 
 import { onAuthStateChanged } from 'firebase/auth';
 
-import {
-  collection,
-  onSnapshot,
-  orderBy,
-  query,
-  Timestamp,
-} from 'firebase/firestore';
 
-import { auth, db } from '../../firebaseConfig';
+import { auth } from '../../firebaseConfig';
 
 
-type RegistroPressao = {
-  id: string;
-  sistolica: number;
-  diastolica: number;
-  observacao: string;
-  dataMedicao: Timestamp | null;
-};
 
 
 type PontoGrafico = {
@@ -397,38 +385,8 @@ export default function PressaoScreen() {
 
         setCarregando(true);
 
-        const registrosRef = collection(
-          db,
-          'usuarios',
-          usuario.uid,
-          'registrosPressao'
-        );
-
-        const consulta = query(
-          registrosRef,
-          orderBy('dataMedicao', 'desc')
-        );
-
-        cancelarFirestore = onSnapshot(
-          consulta,
-          (snapshot) => {
-            const registros = snapshot.docs.map(
-              (documento) => {
-                const dados = documento.data();
-
-                return {
-                  id: documento.id,
-                  sistolica: Number(dados.sistolica),
-                  diastolica: Number(dados.diastolica),
-                  observacao: dados.observacao ?? '',
-                  dataMedicao:
-                    dados.dataMedicao instanceof Timestamp
-                      ? dados.dataMedicao
-                      : null,
-                };
-              }
-            );
-
+        cancelarFirestore = pressaoService.observar(
+          (registros) => {
             setHistorico(registros);
             setCarregando(false);
           },
@@ -452,7 +410,7 @@ export default function PressaoScreen() {
 
 
   function formatarMomento(
-    timestamp: Timestamp | null
+    timestamp: MomentoPressao | null
   ) {
     if (!timestamp) {
       return 'Data indisponível';

@@ -1,13 +1,8 @@
+import { pressaoService } from '@/services/pressaoService';
+import type { PressaoValida as RegistroPressao, MomentoPressao } from '@/domain/RegistroPressao';
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import {
-  collection,
-  getDocs,
-  orderBy,
-  query,
-  Timestamp,
-} from 'firebase/firestore';
 import {
   useCallback,
   useEffect,
@@ -31,7 +26,6 @@ import Svg, {
   Polyline,
 } from 'react-native-svg';
 
-import { db } from '@/firebaseConfig';
 
 import {
   listarPacientesVinculados,
@@ -44,13 +38,6 @@ import {
 
 type Periodo = 7 | 15 | 30 | 0;
 
-type RegistroPressao = {
-  id: string;
-  sistolica: number;
-  diastolica: number;
-  observacao: string;
-  dataMedicao: Timestamp;
-};
 
 // =====================================================
 // CORES — MESMO PADRÃO DA GLICEMIA PROFISSIONAL
@@ -98,61 +85,15 @@ function mensagemErro(error: unknown): string {
 // CONSULTA DE PRESSÃO ARTERIAL
 // =====================================================
 
-async function listarPressoesPaciente(
-  pacienteId: string
-): Promise<RegistroPressao[]> {
-  const referencia = collection(
-    db,
-    'usuarios',
-    pacienteId,
-    'registrosPressao'
-  );
-
-  const consulta = query(
-    referencia,
-    orderBy('dataMedicao', 'desc')
-  );
-
-  const resultado = await getDocs(consulta);
-
-  return resultado.docs.flatMap((documento) => {
-    const dados = documento.data();
-
-    const sistolica = Number(dados.sistolica);
-    const diastolica = Number(dados.diastolica);
-
-    if (
-      !Number.isFinite(sistolica) ||
-      !Number.isFinite(diastolica) ||
-      sistolica <= 0 ||
-      diastolica <= 0 ||
-      !(dados.dataMedicao instanceof Timestamp)
-    ) {
-      return [];
-    }
-
-    return [{
-      id: documento.id,
-      sistolica,
-      diastolica,
-      observacao:
-        typeof dados.observacao === 'string'
-          ? dados.observacao
-          : '',
-      dataMedicao: dados.dataMedicao as Timestamp,
-    }];
-  });
-}
-
 // =====================================================
 // FORMATAÇÃO DE DATA
 // =====================================================
 
-function formatarData(data: Timestamp): string {
+function formatarData(data: MomentoPressao): string {
   return data.toDate().toLocaleDateString('pt-BR');
 }
 
-function formatarHorario(data: Timestamp): string {
+function formatarHorario(data: MomentoPressao): string {
   return data.toDate().toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -412,7 +353,7 @@ export default function PressaoProfissionalScreen() {
 
       try {
         const dados =
-          await listarPressoesPaciente(paciente.id);
+          await pressaoService.listarPaciente(paciente.id);
 
         setRegistros(dados);
       } catch (error) {
@@ -483,7 +424,7 @@ export default function PressaoProfissionalScreen() {
           setPacienteSelecionado(null);
           setRegistros([]);
         } else {
-          const dados = await listarPressoesPaciente(
+          const dados = await pressaoService.listarPaciente(
             aindaVinculado.id
           );
 
