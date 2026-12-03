@@ -1,44 +1,34 @@
+import type { PacienteVinculado } from '@/domain/PacienteVinculado';
+import type {
+  ProvedorDeSessao,
+  RepositorioDeVinculos,
+} from '@/domain/portas';
+import { sessaoUsuario } from '@/infra/SessaoUsuario';
+import { VinculoRepository } from '@/repositories/VinculoRepository';
 
-import {
-  collection,
-  getDocs,
-  query,
-  where,
-} from 'firebase/firestore';
+export type { PacienteVinculado } from '@/domain/PacienteVinculado';
 
-import { auth, db } from '../firebaseConfig';
+// Lista os pacientes com vínculo ativo do médico logado.
+export class PacientesVinculadosService {
+  private readonly vinculos: RepositorioDeVinculos;
+  private readonly sessao: ProvedorDeSessao;
 
-export interface PacienteVinculado {
-  id: string;
-  nome: string;
-}
-
-export async function listarPacientesVinculados():
-  Promise<PacienteVinculado[]> {
-  const profissionalId = auth.currentUser?.uid;
-
-  if (!profissionalId) {
-    throw new Error('Usuário não autenticado.');
+  constructor(vinculos: RepositorioDeVinculos, sessao: ProvedorDeSessao) {
+    this.vinculos = vinculos;
+    this.sessao = sessao;
   }
 
-  const consulta = query(
-    collection(db, 'vinculos'),
-    where('profissionalId', '==', profissionalId),
-    where('status', '==', 'ativo')
-  );
+  async listar(): Promise<PacienteVinculado[]> {
+    const profissionalId = this.sessao.uidObrigatorio();
 
-  const resultado = await getDocs(consulta);
-
-  return resultado.docs.map((documento) => {
-    const dados = documento.data();
-
-    return {
-      id: dados.pacienteId as string,
-      nome:
-        typeof dados.nomePaciente === 'string' &&
-        dados.nomePaciente.trim()
-          ? dados.nomePaciente
-          : 'Paciente vinculado',
-    };
-  });
+    return this.vinculos.listarPacientesAtivos(profissionalId);
+  }
 }
+
+export const pacientesVinculadosService = new PacientesVinculadosService(
+  new VinculoRepository(),
+  sessaoUsuario
+);
+
+export const listarPacientesVinculados =
+  pacientesVinculadosService.listar.bind(pacientesVinculadosService);
