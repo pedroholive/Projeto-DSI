@@ -2,7 +2,7 @@ import type {
   DadosMedicamento,
   DoseMedicamento,
   Medicamento,
-} from "@/services/medicamentoService";
+} from "../domain/Medicamento";
 
 // =========================================================
 // CONSTANTES
