@@ -1,5 +1,6 @@
 import { pressaoService } from '@/services/pressaoService';
 import type { Pressao as RegistroPressao, MomentoPressao } from '@/domain/RegistroPressao';
+import { avaliacaoDePressao } from '@/domain/AvaliacaoDePressao';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 
@@ -441,6 +442,22 @@ export default function PressaoScreen() {
 
   const ultimaMedicao = historico[0];
 
+  const classificacaoUltima = useMemo(
+    () =>
+      ultimaMedicao
+        ? avaliacaoDePressao.classificar(
+            ultimaMedicao.sistolica,
+            ultimaMedicao.diastolica
+          )
+        : null,
+    [ultimaMedicao]
+  );
+
+  const controleSemana = useMemo(
+    () => avaliacaoDePressao.avaliarControle(historico),
+    [historico]
+  );
+
   const dadosGrafico = useMemo(
     () => montarDadosGrafico(historico),
     [historico]
@@ -537,6 +554,30 @@ export default function PressaoScreen() {
                   </View>
                 </View>
 
+                {classificacaoUltima && (
+                  <View
+                    style={[
+                      styles.classificacaoTag,
+                      { backgroundColor: classificacaoUltima.fundo },
+                    ]}
+                    accessibilityLabel={`Classificação da última medição: ${classificacaoUltima.rotulo}`}
+                  >
+                    <Ionicons
+                      name={classificacaoUltima.icone as keyof typeof Ionicons.glyphMap}
+                      size={16}
+                      color={classificacaoUltima.cor}
+                    />
+                    <Text
+                      style={[
+                        styles.classificacaoTexto,
+                        { color: classificacaoUltima.cor },
+                      ]}
+                    >
+                      {classificacaoUltima.rotulo}
+                    </Text>
+                  </View>
+                )}
+
                 <View style={styles.medicaoInfo}>
                   <Ionicons
                     name="time-outline"
@@ -558,6 +599,46 @@ export default function PressaoScreen() {
             )}
           </View>
 
+
+          {/* CONTROLE DA SEMANA */}
+
+          {!carregando && ultimaMedicao && (
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Controle da semana</Text>
+
+              <View style={styles.controleLinha}>
+                <Ionicons
+                  name={
+                    controleSemana.situacao === 'controlada'
+                      ? 'shield-checkmark'
+                      : controleSemana.situacao === 'nao_controlada'
+                        ? 'warning'
+                        : 'information-circle-outline'
+                  }
+                  size={22}
+                  color={
+                    controleSemana.situacao === 'controlada'
+                      ? CORES.primarioEscuro
+                      : controleSemana.situacao === 'nao_controlada'
+                        ? '#C2410C'
+                        : CORES.secundario
+                  }
+                />
+                <Text style={styles.controleTitulo}>
+                  {controleSemana.titulo}
+                </Text>
+              </View>
+
+              <Text style={styles.controleDescricao}>
+                {controleSemana.descricao}
+              </Text>
+
+              <Text style={styles.controleAviso}>
+                Classificação de referência (Diretrizes Brasileiras de
+                Hipertensão). Não é um diagnóstico médico.
+              </Text>
+            </View>
+          )}
 
           {/* REGISTRAR PRESSÃO */}
 
@@ -880,6 +961,49 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: CORES.texto,
+  },
+
+  classificacaoTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    marginTop: 8,
+  },
+
+  classificacaoTexto: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+
+  controleLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+
+  controleTitulo: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: CORES.texto,
+  },
+
+  controleDescricao: {
+    fontSize: 13,
+    color: CORES.texto,
+    marginTop: 6,
+    lineHeight: 19,
+  },
+
+  controleAviso: {
+    fontSize: 11,
+    color: CORES.secundario,
+    marginTop: 8,
+    lineHeight: 16,
   },
 
   ultimaMedicaoRow: {
