@@ -3,6 +3,7 @@ import { RegistroDose } from '../domain/DoseMedicamento';
 import type { RepositorioDeMedicamentos } from '../domain/MedicamentoPortas';
 import type { ProvedorDeSessao } from '../domain/portas';
 import { inicioDoDia } from '../utils/medicamentos';
+import { AdesaoAoTratamento, type RelatorioAdesao } from '../domain/AdesaoAoTratamento';
 
 export class MedicamentoService {
   constructor(private readonly repositorio: RepositorioDeMedicamentos,
@@ -72,5 +73,20 @@ export class MedicamentoService {
     const dose = new RegistroDose(previsto);
     dose.validarHorario();
     await this.repositorio.confirmarDose(m.id, m.userId, dose);
+  }
+
+  // Adesão dos últimos dias: doses confirmadas ÷ doses previstas.
+  async calcularAdesao(userId: string, dias = 7, agora: Date = new Date()): Promise<RelatorioAdesao> {
+    this.exigirUsuario(userId);
+    const calculo = new AdesaoAoTratamento(dias);
+    const inicio = calculo.inicioDaJanela(agora);
+    const medicamentos = await this.repositorio.listar(userId);
+
+    const itens = await Promise.all(medicamentos.filter(m => m.id).map(async medicamento => {
+      const confirmadas = await this.repositorio.listarConfirmacoes(medicamento.id!, inicio, new Date(agora.getTime() + 1));
+      return { medicamento, resultado: calculo.calcular(medicamento, confirmadas, agora) };
+    }));
+
+    return calculo.relatorio(itens);
   }
 }
