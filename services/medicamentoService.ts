@@ -4,6 +4,7 @@ import { sessaoUsuario } from '@/infra/SessaoUsuario';
 
 export type { DuracaoMedicamento, DadosMedicamento, Medicamento, StatusDose, DoseMedicamento, CursorDoses, PaginaDoses } from '../domain/Medicamento';
 export { MedicamentoService } from './MedicamentoCasosDeUso';
+export type { RelatorioAdesao, ResultadoAdesao, NivelAdesao } from '../domain/AdesaoAoTratamento';
 
 export const medicamentoService = new MedicamentoService(new MedicamentoRepository(), sessaoUsuario);
 
@@ -18,3 +19,4 @@ export const listarDoses = medicamentoService.listarDoses.bind(medicamentoServic
 export const listarConfirmacoesDoDia = medicamentoService.listarConfirmacoesDoDia.bind(medicamentoService);
 export const listarHistoricoDoses = medicamentoService.listarHistoricoDoses.bind(medicamentoService);
 export const confirmarDose = medicamentoService.confirmarDose.bind(medicamentoService);
+export const calcularAdesao = medicamentoService.calcularAdesao.bind(medicamentoService);

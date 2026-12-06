@@ -24,6 +24,7 @@ import {
   type StatusMedicamento,
 } from "@/utils/medicamentos";
 
+import { CardAdesao } from "./card-adesao";
 import { CardMedicamento } from "./card-medicamento";
 import { COR, estilosComuns } from "./estilos-comuns";
 import { EstadoLista } from "./estado-lista";
@@ -181,6 +182,7 @@ export function ListaMedicamentos({
               </View>
               <MaterialCommunityIcons name="pill" size={35} color="#B9E9E2" />
             </View>
+            <CardAdesao userId={userId} revisao={revisao} />
             <View style={styles.searchBox}>
               <Ionicons name="search-outline" size={21} color="#667572" />
               <TextInput
