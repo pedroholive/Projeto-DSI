@@ -408,25 +408,6 @@ export default function HomeScreen() {
                   CARROSSEL
               ================================================= */}
               <Carrossel />
-
-              {/* =================================================
-                  DICA DE SAÚDE
-              ================================================= */}
-
-              <View style={styles.dicaCard}>
-                <View style={styles.dicaIcone}>
-                  <Ionicons name="heart-outline" size={24} color="#EF476F" />
-                </View>
-
-                <View style={styles.dicaConteudo}>
-                  <Text style={styles.dicaTitulo}>Dica de Saúde</Text>
-
-                  <Text style={styles.dicaTexto}>
-                    Registrar suas medições regularmente ajuda a acompanhar seu
-                    histórico de saúde.
-                  </Text>
-                </View>
-              </View>
             </>
           )}
         </View>
@@ -768,69 +749,5 @@ const styles = StyleSheet.create({
     fontWeight: "700",
 
     color: "#FFFFFF",
-  },
-
-  // =========================================================
-  // DICA DE SAÚDE
-  // =========================================================
-
-  dicaCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-
-    backgroundColor: "#FFFFFF",
-
-    borderRadius: 22,
-
-    padding: 18,
-
-    borderWidth: 1,
-    borderColor: "#E8EFED",
-
-    shadowColor: "#000000",
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-
-    elevation: 2,
-  },
-
-  dicaIcone: {
-    width: 48,
-    height: 48,
-
-    borderRadius: 14,
-
-    backgroundColor: "#FFE8ED",
-
-    alignItems: "center",
-    justifyContent: "center",
-
-    marginRight: 14,
-  },
-
-  dicaConteudo: {
-    flex: 1,
-  },
-
-  dicaTitulo: {
-    marginBottom: 5,
-
-    fontSize: 13,
-    fontWeight: "700",
-
-    color: "#EF476F",
-  },
-
-  dicaTexto: {
-    fontSize: 14,
-
-    color: "#273331",
-
-    lineHeight: 20,
-  },
+  }
 });

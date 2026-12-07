@@ -1,3 +1,4 @@
+import { LIMITES_MEDICAO } from './LimitesDeMedicao';
 // Dados de uma medição de glicemia como as telas os enxergam.
 export interface Glicemia {
   id?: string;
@@ -45,8 +46,9 @@ export class RegistroGlicemia {
 
   // Regras de validação (mesmas mensagens usadas pelas telas).
   validar(): void {
-    if (!Number.isFinite(this.valor) || this.valor <= 0) {
-      throw new Error('Informe um valor de glicemia válido.');
+    if (!Number.isFinite(this.valor) || this.valor < LIMITES_MEDICAO.glicemia.min ||
+        this.valor > LIMITES_MEDICAO.glicemia.max) {
+      throw new Error(`Informe um valor de glicemia entre ${LIMITES_MEDICAO.glicemia.min} e ${LIMITES_MEDICAO.glicemia.max} mg/dL.`);
     }
 
     if (

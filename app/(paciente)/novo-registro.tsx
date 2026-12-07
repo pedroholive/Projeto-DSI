@@ -1,3 +1,4 @@
+import { erroGlicemia, erroSistolica, erroDiastolica, LIMITES_MEDICAO } from '@/domain/LimitesDeMedicao';
 import { pressaoService } from '@/services/pressaoService';
 import { ehErroValidacaoPressao } from '@/domain/RegistroPressao';
 import React, { useState } from 'react';
@@ -9,8 +10,8 @@ import {
   ScrollView,
   Pressable,
   TextInput,
-  Alert,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -140,12 +141,12 @@ export default function NovoRegistroScreen() {
 
       if (
         !Number.isInteger(valorGlicose) ||
-        valorGlicose < 20 ||
-        valorGlicose > 600
+        valorGlicose < LIMITES_MEDICAO.glicemia.min ||
+        valorGlicose > LIMITES_MEDICAO.glicemia.max
       ) {
         Alert.alert(
           'Valor inválido',
-          'Informe um valor de glicose entre 20 e 600 mg/dL.'
+          `Informe um valor de glicose entre ${LIMITES_MEDICAO.glicemia.min} e ${LIMITES_MEDICAO.glicemia.max} mg/dL.`
         );
         return;
       }
@@ -521,6 +522,10 @@ export default function NovoRegistroScreen() {
 
                 </View>
 
+{!!(erroGlicemia(glicose)) && (
+  <Text style={{ color: '#D9304F', fontSize: 13, marginTop: 8 }}>{erroGlicemia(glicose)}</Text>
+)}
+
               </View>
 
 
@@ -735,6 +740,10 @@ export default function NovoRegistroScreen() {
                 </View>
 
               </View>
+
+{!!(erroSistolica(sistolica) ?? erroDiastolica(diastolica, sistolica)) && (
+  <Text style={{ color: '#D9304F', fontSize: 13, marginTop: 8 }}>{erroSistolica(sistolica) ?? erroDiastolica(diastolica, sistolica)}</Text>
+)}
 
             </View>
 

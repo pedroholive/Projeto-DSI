@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BotaoAbrirRota from '@/components/mapas/botaoabrirrota';
-import MapaConsulta from '@/components/mapas/mapaconsulta';
+import BotaoVerNoMapa from '@/components/mapas/botao-ver-no-mapa';
 import { auth } from '@/firebaseConfig';
 import { buscarConsultaPorId, type Consulta } from '@/services/consultaService';
 
@@ -151,13 +151,7 @@ export default function DetalheConsultaScreen() {
 
             {consulta.latitude !== undefined &&
               consulta.longitude !== undefined && (
-                <View style={{ marginTop: 14 }}>
-                  <MapaConsulta
-                    latitude={consulta.latitude}
-                    longitude={consulta.longitude}
-                    titulo={consulta.local}
-                  />
-                </View>
+                <BotaoVerNoMapa perfil="paciente" local={consulta.local} />
               )}
 
             <BotaoAbrirRota

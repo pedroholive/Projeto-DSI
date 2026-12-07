@@ -57,7 +57,7 @@ test('ClassificadorDePressao: faixas de gravidade', () => {
 });
 
 test('RegistroGlicemia: validação e instante', () => {
-  assert.throws(() => glicemia(0).validar(), /valor de glicemia válido/);
+  assert.throws(() => glicemia(0).validar(), /valor de glicemia/);
   assert.throws(
     () => new RegistroGlicemia({ userId: 'u', valor: 100, data: '', horario: '08:00', contexto: 'x' }).validar(),
     /Preencha data/
@@ -177,7 +177,7 @@ test('GlicemiaService: validação e checagem de dono', async () => {
   const servico = new GlicemiaService(repo);
   const dados = { userId: 'u1', valor: 110, data: '10/01/2026', horario: '08:00', contexto: 'Jejum' };
 
-  await assert.rejects(servico.criar({ ...dados, valor: 0 }), /valor de glicemia válido/);
+  await assert.rejects(servico.criar({ ...dados, valor: 0 }), /valor de glicemia/);
   await assert.rejects(servico.criar({ ...dados, userId: ' ' }), /Usuário não identificado/);
   await servico.criar(dados);
   assert.equal(repo.registros.length, 1);

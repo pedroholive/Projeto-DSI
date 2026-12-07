@@ -69,6 +69,20 @@ export class RegistroConsulta {
     }
   }
 
+  /** Retorna a mensagem de erro do nome do médico, ou null se válido. */
+  static validarNomeMedico(nome: string): string | null {
+    const texto = nome.trim();
+    if (!texto) return null; // obrigatoriedade é validada à parte
+    if (/\d/.test(texto)) return 'O nome do médico não pode conter números.';
+    if (!/^[\p{L}][\p{L}\s.'’-]*$/u.test(texto)) {
+      return 'Use apenas letras no nome do médico.';
+    }
+    if ((texto.match(/\p{L}/gu) ?? []).length < 3) {
+      return 'Informe o nome completo do médico.';
+    }
+    return null;
+  }
+
   static validarAgendamento(dados: DadosConsultaMedica): void {
     if (!dados.pacienteId || !dados.especialidade.trim() || !dados.data.trim() ||
         !dados.horario.trim() || !dados.local.trim()) {
@@ -77,6 +91,8 @@ export class RegistroConsulta {
   }
 
   static normalizar(dados: DadosEdicaoConsulta): Omit<DadosEdicaoConsulta, 'latitude' | 'longitude'> {
+    const erro = RegistroConsulta.validarNomeMedico(dados.medico);
+    if (erro) throw new Error(erro);
     return {
       especialidade: dados.especialidade.trim(), medico: dados.medico.trim(),
       data: dados.data.trim(), horario: dados.horario.trim(), local: dados.local.trim(),

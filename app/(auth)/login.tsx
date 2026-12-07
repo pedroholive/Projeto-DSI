@@ -7,10 +7,10 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
   Image,
   Platform,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import {
   signInWithEmailAndPassword,
