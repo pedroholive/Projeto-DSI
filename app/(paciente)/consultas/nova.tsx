@@ -1,20 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { RegistroConsulta } from '@/domain/Consulta';
 import CampoEndereco from '@/components/consultas/Campoendereco';
 import ModalConsultaFeedback, {
     type ResumoConsulta,
@@ -90,11 +91,6 @@ function converterDataHora(data: string, horario: string): Date | null {
 }
 
 function mensagem(titulo: string, texto: string) {
-  if (Platform.OS === 'web') {
-    window.alert(`${titulo}\n\n${texto}`);
-    return;
-  }
-
   Alert.alert(titulo, texto);
 }
 
@@ -129,14 +125,21 @@ export default function NovaConsultaScreen() {
     [data, horario]
   );
 
+  const erroMedico = useMemo(() => RegistroConsulta.validarNomeMedico(medico), [medico]);
+
   const formularioCompleto =
     especialidade.trim().length > 0 &&
     medico.trim().length > 0 &&
+    !erroMedico &&
     data.length === 10 &&
     horario.length === 5 &&
     local.trim().length > 0;
 
   async function salvarConsulta() {
+    if (erroMedico) {
+      mensagem('Nome do médico inválido', erroMedico);
+      return;
+    }
     if (
       !especialidade.trim() ||
       !medico.trim() ||
@@ -289,6 +292,13 @@ export default function NovaConsultaScreen() {
                   maxLength={80}
                 />
               </View>
+
+              {!!erroMedico && (
+                <View style={styles.erroInline}>
+                  <Ionicons name="alert-circle-outline" size={17} color={C.danger} />
+                  <Text style={styles.erroInlineTexto}>{erroMedico}</Text>
+                </View>
+              )}
 
               <View style={styles.camposRow}>
                 <View style={styles.campoMetade}>

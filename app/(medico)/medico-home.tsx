@@ -18,7 +18,6 @@ import {
 } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,6 +25,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { auth, db } from '@/firebaseConfig';

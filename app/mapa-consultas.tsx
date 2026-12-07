@@ -194,6 +194,7 @@ export default function MapaConsultasScreen() {
 
   const params = useLocalSearchParams<{
     perfil?: string;
+    local?: string;
   }>();
 
   const ehMedico =
@@ -215,9 +216,11 @@ export default function MapaConsultasScreen() {
   const [tentativa, setTentativa] =
     useState(0);
 
+  // O local pode vir da tela de detalhe ("Ver no mapa"): já abre filtrado.
   const [filtros, setFiltros] =
     useState<FiltrosMapa>({
       ...FILTROS_INICIAIS,
+      local: parametro(params.local).trim(),
     });
 
   // ===================================================

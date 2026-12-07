@@ -1,3 +1,4 @@
+import { erroGlicemia, erroSistolica, erroDiastolica, LIMITES_MEDICAO } from '@/domain/LimitesDeMedicao';
 import { pressaoService } from '@/services/pressaoService';
 import { ehErroValidacaoPressao } from '@/domain/RegistroPressao';
 import React, { useEffect, useState } from 'react';
@@ -8,11 +9,11 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
   ActivityIndicator,
   ScrollView,
   Platform,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -489,6 +490,10 @@ export default function EditarPressaoScreen() {
                 </View>
 
               </View>
+
+{!!(erroSistolica(sistolica) ?? erroDiastolica(diastolica, sistolica)) && (
+  <Text style={{ color: '#D9304F', fontSize: 13, marginTop: 8 }}>{erroSistolica(sistolica) ?? erroDiastolica(diastolica, sistolica)}</Text>
+)}
 
 
               {/* DIASTÓLICA */}

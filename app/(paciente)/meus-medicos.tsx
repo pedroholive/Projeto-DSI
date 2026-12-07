@@ -3,13 +3,13 @@ import { useCallback, useEffect, useState } from 'react';
 
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

@@ -1,3 +1,4 @@
+import { LIMITES_MEDICAO } from './LimitesDeMedicao';
 export interface MomentoPressao {
   toMillis(): number;
   toDate(): Date;
@@ -41,11 +42,11 @@ export class RegistroPressao {
   }
 
   validar(): void {
-    if (!Number.isInteger(this.sistolica) || this.sistolica < 50 || this.sistolica > 300) {
-      throw erroValidacaoPressao('A pressão sistólica deve estar entre 50 e 300 mmHg.');
+    if (!Number.isInteger(this.sistolica) || this.sistolica < LIMITES_MEDICAO.sistolica.min || this.sistolica > LIMITES_MEDICAO.sistolica.max) {
+      throw erroValidacaoPressao(`A pressão sistólica deve estar entre ${LIMITES_MEDICAO.sistolica.min} e ${LIMITES_MEDICAO.sistolica.max} mmHg.`);
     }
-    if (!Number.isInteger(this.diastolica) || this.diastolica < 30 || this.diastolica > 200) {
-      throw erroValidacaoPressao('A pressão diastólica deve estar entre 30 e 200 mmHg.');
+    if (!Number.isInteger(this.diastolica) || this.diastolica < LIMITES_MEDICAO.diastolica.min || this.diastolica > LIMITES_MEDICAO.diastolica.max) {
+      throw erroValidacaoPressao(`A pressão diastólica deve estar entre ${LIMITES_MEDICAO.diastolica.min} e ${LIMITES_MEDICAO.diastolica.max} mmHg.`);
     }
     if (this.sistolica <= this.diastolica) {
       throw erroValidacaoPressao('A pressão sistólica deve ser maior que a diastólica.');

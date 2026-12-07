@@ -600,6 +600,7 @@ export default function PressaoScreen() {
           </View>
 
 
+
           {/* CONTROLE DA SEMANA */}
 
           {!carregando && ultimaMedicao && (

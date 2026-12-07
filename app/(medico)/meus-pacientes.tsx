@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 
 import {
   ActivityIndicator,
-  Alert,
   Keyboard,
   Platform,
   Pressable,
@@ -15,6 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react';
 
 import {
   ActivityIndicator,
-  Alert,
   Linking,
   Pressable,
   ScrollView,
@@ -13,6 +12,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -331,22 +331,12 @@ export default function ConsultasMedicoScreen() {
   function verMapa(
     consulta: ConsultaMedico
   ): void {
-    const coordenadas = obterCoordenadas(consulta);
-
+    // Abre o mapa de consultas já filtrado por este local.
     router.push({
-      pathname: '/mapa-consulta',
+      pathname: '/mapa-consultas',
       params: {
+        perfil: 'medico',
         local: consulta.local || '',
-        ...(coordenadas
-          ? {
-              latitude: String(
-                coordenadas.latitude
-              ),
-              longitude: String(
-                coordenadas.longitude
-              ),
-            }
-          : {}),
       },
     } as Href);
   }

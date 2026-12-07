@@ -76,6 +76,7 @@ export default function PerfilPacienteScreen() {
   const [confirmarExclusao, setConfirmarExclusao] =
     useState(false);
 
+  const sairAoFechar = useRef(false);
   const [feedback, setFeedback] = useState<{
     tipo: 'erro' | 'sucesso';
     titulo: string;
@@ -212,7 +213,7 @@ export default function PerfilPacienteScreen() {
         );
 
         descricao =
-          'Enviamos um link para o novo e-mail. Confirme por lá e entre novamente com ele. Seu e-mail atual continua valendo até a confirmação.';
+          'Enviamos um link para o novo e-mail. Confirme por lá. Por segurança, você será levado ao login para entrar novamente na conta.';
       } else if (tela === 'senha') {
         await alterarSenhaPaciente(
           senhaAtual,
@@ -270,6 +271,8 @@ export default function PerfilPacienteScreen() {
           : 'Alteração concluída',
         descricao,
       });
+
+      if (eraEmail) sairAoFechar.current = true;
     });
   }
 
@@ -1060,9 +1063,15 @@ export default function PerfilPacienteScreen() {
           feedback?.descricao ??
           ''
         }
-        onFechar={() =>
-          setFeedback(null)
-        }
+        onFechar={() => {
+          setFeedback(null);
+          if (sairAoFechar.current) {
+            sairAoFechar.current = false;
+            void signOut(auth)
+              .catch(() => undefined)
+              .finally(() => router.replace('/login'));
+          }
+        }}
       />
 
       <MensagemModal

@@ -24,7 +24,7 @@ import AjusteLocalizacaoConsulta, {
 import { atualizarLocalizacaoConsultaMedico } from '@/services/localizacao/localizacaoConsultaService';
 
 import BotaoAbrirRota from '@/components/mapas/botaoabrirrota';
-import MapaConsulta from '@/components/mapas/mapaconsulta';
+import BotaoVerNoMapa from '@/components/mapas/botao-ver-no-mapa';
 import {
   acompanharConsultasMedico,
   cancelarConsultaMedico,
@@ -284,15 +284,9 @@ export default function DetalheConsultaMedicoScreen() {
                   <Text style={styles.obs}>{consulta.observacao}</Text>
                 )}
 
-                {/* Mapa da consulta com coordenadas válidas. */}
+                {/* O mapa é o de várias consultas, filtrado por este local. */}
                 {coordenadasValidas && !ajustandoLocalizacao && (
-                  <View style={styles.areaMapa}>
-                    <MapaConsulta
-                      latitude={consulta.latitude!}
-                      longitude={consulta.longitude!}
-                      titulo={consulta.local}
-                    />
-                  </View>
+                  <BotaoVerNoMapa perfil="medico" local={consulta.local} />
                 )}
 
                 {/* Apenas o médico responsável pode ajustar o marcador. */}

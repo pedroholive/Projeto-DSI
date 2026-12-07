@@ -1,8 +1,8 @@
+import { erroGlicemia } from '@/domain/LimitesDeMedicao';
 
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -132,8 +133,9 @@ export default function EditarGlicoseScreen() {
 
     const valorNumerico = Number(valor.replace(',', '.'));
 
-    if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      mostrarAlerta('Atenção', 'Informe um valor de glicemia válido.');
+    const erroValor = erroGlicemia(valor);
+    if (!Number.isFinite(valorNumerico) || valorNumerico <= 0 || erroValor) {
+      mostrarAlerta('Valor inválido', erroValor ?? 'Informe um valor de glicemia válido.');
       return;
     }
 
@@ -277,6 +279,10 @@ export default function EditarGlicoseScreen() {
               placeholderTextColor="#AAB5B2"
               keyboardType="decimal-pad"
             />
+
+{!!(erroGlicemia(valor)) && (
+  <Text style={{ color: '#D9304F', fontSize: 13, marginTop: 8 }}>{erroGlicemia(valor)}</Text>
+)}
 
             <Text style={styles.label}>Data *</Text>
             <TextInput

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { useRouter, Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

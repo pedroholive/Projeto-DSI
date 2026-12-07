@@ -3,8 +3,9 @@ import ModalConsultaFeedback, {
   type ResumoConsulta,
   type TipoFeedbackConsulta,
 } from '@/components/consultas/Modalconsultafeedback';
+import { RegistroConsulta } from '@/domain/Consulta';
 import BotaoAbrirRota from '@/components/mapas/botaoabrirrota';
-import MapaConsulta from '@/components/mapas/mapaconsulta';
+import BotaoVerNoMapa from '@/components/mapas/botao-ver-no-mapa';
 import { auth } from '@/firebaseConfig';
 import {
   atualizarConsulta,
@@ -165,6 +166,11 @@ export default function EditarConsultaScreen() {
       mostrarErro('Campos obrigatórios', 'Preencha todos os campos obrigatórios.');
       return;
     }
+    const erroNomeMedico = RegistroConsulta.validarNomeMedico(medico);
+    if (erroNomeMedico) {
+      mostrarErro('Nome do médico inválido', erroNomeMedico);
+      return;
+    }
     if (!dataValida(data.trim())) {
       mostrarErro('Data inválida', 'Informe uma data válida no formato DD/MM/AAAA.');
       return;
@@ -280,6 +286,11 @@ export default function EditarConsultaScreen() {
                 placeholder="Nome do médico"
                 placeholderTextColor="#A0AAA7"
               />
+              {!!RegistroConsulta.validarNomeMedico(medico) && (
+                <Text style={{ color: '#D9304F', fontSize: 13, marginTop: 4 }}>
+                  {RegistroConsulta.validarNomeMedico(medico)}
+                </Text>
+              )}
 
               <Text style={styles.label}>Data *</Text>
               <TextInput
@@ -323,13 +334,7 @@ export default function EditarConsultaScreen() {
               />
 
               {coordenadas && local.trim() === localSalvo.trim() && (
-                <View style={{ marginTop: 12 }}>
-                  <MapaConsulta
-                    latitude={coordenadas.latitude}
-                    longitude={coordenadas.longitude}
-                    titulo={local}
-                  />
-                </View>
+                <BotaoVerNoMapa perfil="paciente" local={local} />
               )}
 
               {local.trim().length > 3 && (

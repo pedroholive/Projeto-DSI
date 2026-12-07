@@ -11,7 +11,6 @@ import {
 } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -19,6 +18,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, {
   Circle,

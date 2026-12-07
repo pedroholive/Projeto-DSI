@@ -2,7 +2,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Alert } from '@/components/ui/alerta';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -468,6 +468,7 @@ export default function GlicoseScreen() {
                   </View>
                 )}
               </View>
+
 
               <Pressable
                 style={styles.registrarCard}
